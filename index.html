@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LPLAY Organizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f1f5;
+  --card:#fff;
+  --ink:#302b35;
+  --muted:#928895;
+  --pink:#d99cbd;
+  --dark:#28242d;
+  --line:#eee8ef;
+  --green:#6eaa86;
+  --red:#c77d8b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:'Prompt',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  padding-bottom:95px;
+}
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+header {
+  background:var(--dark);
+  color:white;
+  padding:22px 18px 25px;
+  border-radius:0 0 25px 25px;
+}
+.header-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.logo {font-size:19px;font-weight:700;color:#f2cfe2}
+.subtitle {font-size:10px;letter-spacing:2px;color:#c8b9ca}
+.admin-btn {
+  border:1px solid #756779;
+  background:#403945;color:white;
+  padding:8px 13px;border-radius:20px;
+  font-size:12px;
+}
+.stats {
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:10px;margin-top:22px;
+}
+.stat {
+  background:#3c3541;
+  padding:13px;border-radius:15px;
+}
+.stat small {color:#c9bdcc;font-size:11px}
+.stat strong {display:block;font-size:24px;color:#f4d4e5}
+main {max-width:850px;margin:auto;padding:17px}
+.section-title {
+  display:flex;justify-content:space-between;
+  align-items:center;margin:5px 0 13px;
+}
+.section-title h2 {font-size:17px;margin:0}
+.muted {font-size:11px;color:var(--muted)}
+.card {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:19px;
+  padding:16px;margin-bottom:13px;
+  box-shadow:0 4px 15px #31243808;
+}
+.card-head {
+  display:flex;justify-content:space-between;
+  align-items:flex-start;gap:8px;
+}
+.card h3 {margin:0;font-size:16px}
+.organizer {font-size:12px;color:var(--muted);margin-top:3px}
+.pill {
+  border-radius:20px;padding:4px 10px;
+  font-size:10px;background:#f7eaf1;color:#ad7095;
+  white-space:nowrap;
+}
+.pill.closed {background:#eee;color:#777}
+.pill.late {background:#fff1e5;color:#ba8255}
+.emoji-total {
+  background:#f8f1f6;border-radius:13px;
+  padding:12px;margin:13px 0;
+  color:#9f6488;font-weight:600;
+  font-size:18px;text-align:center;
+}
+.info-row {
+  display:flex;justify-content:space-between;
+  font-size:12px;padding:5px 0;
+}
+.info-row span {color:var(--muted)}
+.progress {
+  height:7px;border-radius:10px;
+  background:#eee9ef;overflow:hidden;margin:9px 0;
+}
+.progress > div {
+  height:100%;background:var(--pink);
+  border-radius:10px;
+}
+.rep {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:8px;
+  border-top:1px solid var(--line);
+  padding:12px 0;
+}
+.rep-name {font-size:13px;font-weight:500}
+.stamps {display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.stamp {
+  border:1px solid #eadce7;
+  background:#fff8fc;color:#a66f91;
+  border-radius:10px;padding:5px 7px;
+  font-size:12px;
+}
+.stamp.done {
+  border:2px dashed #d58aae;
+  background:#fff0f7;color:#ad638b;
+  font-weight:600;
+  transform:rotate(-3deg);
+}
+.stamp:disabled {opacity:1;cursor:default}
+.field {margin-bottom:12px}
+.field label {
+  display:block;font-size:12px;
+  margin-bottom:5px;font-weight:500;
+}
+.field input,.field textarea,.field select {
+  width:100%;border:1px solid #e8dfe9;
+  background:#fff;border-radius:11px;
+  padding:11px;color:var(--ink);
+  outline:none;
+}
+.field input:focus,.field textarea:focus {
+  border-color:var(--pink);
+}
+.field textarea {resize:vertical;min-height:65px}
+.form-grid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary {
+  width:100%;border:0;background:var(--dark);
+  color:white;padding:12px;border-radius:13px;
+  font-weight:500;
+}
+.secondary {
+  border:1px solid #e5d9e5;background:#fff;
+  color:#765d76;padding:8px 12px;border-radius:10px;
+  font-size:12px;
+}
+.danger {
+  border:0;background:#fff0f1;color:#b66e7b;
+  padding:8px 12px;border-radius:10px;font-size:12px;
+}
+.actions {display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.panel {display:none}
+.panel.active {display:block}
+#activityForm {display:none}
+#activityForm.active {display:block}
+.empty {
+  text-align:center;padding:35px 10px;
+  color:var(--muted);font-size:13px;
+}
+.bottom-nav {
+  position:fixed;bottom:12px;left:50%;
+  transform:translateX(-50%);
+  width:min(94%,500px);
+  background:#29252f;color:white;
+  border-radius:22px;padding:10px 7px;
+  display:flex;justify-content:space-around;
+  box-shadow:0 8px 30px #211a2b33;z-index:10;
+}
+.nav-btn {
+  border:0;background:transparent;color:#bdb1c1;
+  font-size:10px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;padding:3px 10px;
+}
+.nav-btn b {font-size:19px}
+.nav-btn.active {color:#f2c9df}
+#toast {
+  position:fixed;bottom:90px;left:50%;
+  transform:translateX(-50%);
+  background:#29252f;color:white;
+  padding:10px 17px;border-radius:20px;
+  font-size:12px;display:none;z-index:30;
+}
+#loginBox {
+  display:none;background:#fff;
+  padding:15px;border-radius:15px;margin-top:15px;
+}
+.share-url {
+  word-break:break-all;font-size:11px;
+  background:#f7f2f7;padding:10px;border-radius:10px;
+}
+@media(max-width:420px) {
+  main {padding:13px}
+  .form-grid {grid-template-columns:1fr}
+  .rep {align-items:flex-start;flex-direction:column}
+  .stamps {justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="logo">LPLAY ♡ ACTIVITY</div>
+      <div class="subtitle">ORGANIZER MANAGEMENT</div>
+    </div>
+    <button class="admin-btn" id="loginToggle">♟ ADMIN</button>
+  </div>
+  <div id="loginBox">
+    <div class="field">
+      <label>อีเมล Admin</label>
+      <input id="email" type="email" placeholder="Admin email">
+    </div>
+    <div class="field">
+      <label>รหัสผ่าน</label>
+      <input id="password" type="password" placeholder="Password">
+    </div>
+    <button class="primary" id="loginBtn">เข้าสู่ระบบ</button>
+    <button class="secondary" id="logoutBtn" style="display:none;margin-top:8px">ออกจากระบบ</button>
+    <p id="authMessage" class="muted"></p>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <small>กิจกรรมทั้งหมด</small>
+      <strong id="totalCount">0</strong>
+    </div>
+    <div class="stat">
+      <small>กำลังดำเนินการ</small>
+      <strong id="openCount">0</strong>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="homePanel" class="panel active">
+    <div class="section-title">
+      <h2>♡ รายการกิจกรรม</h2>
+      <span class="muted" id="activityCount">0 รายการ</span>
+    </div>
+    <div class="field">
+      <input id="searchInput" placeholder="⌕ ค้นหาชื่อกิจกรรม / ผจ.">
+    </div>
+    <div id="activityList"></div>
+  </section>
+
+  <section id="addPanel" class="panel">
+    <div class="section-title">
+      <h2>♡ เพิ่มกิจกรรม</h2>
+    </div>
+    <div class="card">
+      <form id="activityForm">
+        <div class="field">
+          <label>ชื่อกิจกรรม</label>
+          <input id="title" required placeholder="ชื่อกิจกรรม">
+        </div>
+        <div class="field">
+          <label>ชื่อผู้จัดกิจกรรม (ผจ.)</label>
+          <input id="organizer" required placeholder="ชื่อ ผจ.">
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Deadline</label>
+            <input id="deadline" type="date">
+          </div>
+          <div class="field">
+            <label>Late +</label>
+            <input id="lateDate" type="date">
+          </div>
+        </div>
+        <div class="field">
+          <label>จำนวนใจต่ออิโมจิ</label>
+          <input id="hearts" type="number" min="0" value="30" required>
+        </div>
+        <div class="field">
+          <label>อิโมจิ (คั่นด้วยเครื่องหมาย , )</label>
+          <input id="emojis" required placeholder="🚙,🍒,🌷">
+          <small class="muted">ตัวอย่าง: 🚙,🍒 = 2 อิโมจิ</small>
+        </div>
+        <div class="field">
+          <label>ตัวแทน (ตท.) คั่นด้วยเครื่องหมาย ,</label>
+          <textarea id="representatives" placeholder="ตัวแทน A,ตัวแทน B,ตัวแทน C"></textarea>
+        </div>
+        <div class="field">
+          <label>รายละเอียดเพิ่มเติม</label>
+          <textarea id="notes" placeholder="หมายเหตุ..."></textarea>
+        </div>
+        <div class="emoji-total" id="calcPreview">30 × 0 = 0 ใจ</div>
+        <button class="primary" type="submit">♡ บันทึกกิจกรรม</button>
+        <button type="button" class="secondary" id="cancelEdit" style="display:none;margin-top:8px;width:100%">ยกเลิกการแก้ไข</button>
+      </form>
+      <div id="adminRequired" class="empty">
+        กรุณาเข้าสู่ระบบ Admin ก่อนเพิ่มกิจกรรม
+      </div>
+    </div>
+  </section>
+
+  <section id="sharePanel" class="panel">
+    <div class="section-title"><h2>♡ แชร์เว็บไซต์</h2></div>
+    <div class="card">
+      <p>ส่งลิงก์นี้ให้คนอื่นเพื่อเข้าดูกิจกรรมและสถานะการส่งได้</p>
+      <div class="share-url" id="shareUrl"></div>
+      <button class="primary" id="copyShare" style="margin-top:12px">คัดลอกลิงก์เว็บไซต์</button>
+      <p class="muted">ผู้เข้าชมสามารถดูข้อมูลได้โดยไม่ต้องเข้าสู่ระบบ</p>
+    </div>
+  </section>
+
+  <section id="summaryPanel" class="panel">
+    <div class="section-title"><h2>♡ สรุปผล</h2></div>
+    <div id="summaryList"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-panel="home"><b>⌂</b>กิจกรรม</button>
+  <button class="nav-btn" data-panel="add"><b>＋</b>เพิ่มกิจกรรม</button>
+  <button class="nav-btn" data-panel="summary"><b>♡</b>สรุปผล</button>
+  <button class="nav-btn" data-panel="share"><b>↗</b>แชร์</button>
+</nav>
+<div id="toast"></div>
+
+  
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  push,
+  set,
+  update,
+  remove,
+  onValue
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+/* =================================
+   1. FIREBASE CONFIG
+================================= */
+
+const firebaseConfig = {
+  apiKey: "ใส่_API_KEY",
+  authDomain: "ใส่_PROJECT_ID.firebaseapp.com",
+  databaseURL: "ใส่_DATABASE_URL",
+  projectId: "ใส่_PROJECT_ID",
+  storageBucket: "ใส่_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "ใส่_MESSAGING_SENDER_ID",
+  appId: "ใส่_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const activitiesRef = ref(db, "activities");
+
+let currentUser = null;
+let activities = {};
+let editingId = null;
+
+/* =================================
+   2. BASIC FUNCTIONS
+================================= */
+
+const $ = id => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function toast(message) {
+  $("toast").textContent = message;
+  $("toast").style.display = "block";
+  setTimeout(() => $("toast").style.display = "none", 2500);
+}
+
+function isAdmin() {
+  return !!currentUser;
+}
+
+function formatDate(date) {
+  if (!date) return "-";
+  const d = new Date(date + "T00:00:00");
+  if (isNaN(d)) return "-";
+  return d.toLocaleDateString("th-TH", {
+    day:"numeric", month:"short", year:"numeric"
+  });
+}
+
+function emojiList(value) {
+  return [...new Set(
+    value.split(",").map(x => x.trim()).filter(Boolean)
+  )];
+}
+
+function repList(value) {
+  return [...new Set(
+    value.split(",").map(x => x.trim()).filter(Boolean)
+  )];
+}
+
+function calculate(activity) {
+  const emojis = activity.emojis || [];
+  const hearts = Number(activity.heartsPerEmoji || 0);
+  return emojis.length * hearts;
+}
+
+function progress(activity) {
+  const reps = activity.representatives || [];
+  const emojis = activity.emojis || [];
+  let total = reps.length * emojis.length;
+  let done = 0;
+
+  reps.forEach(rep => {
+    emojis.forEach(emoji => {
+      if (rep.sent?.[emoji]) done++;
+    });
+  });
+
+  return {
+    total,
+    done,
+    percent: total ? Math.round(done / total * 100) : 0
+  };
+}
+
+function status(activity) {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const deadline = activity.deadline
+    ? new Date(activity.deadline + "T00:00:00") : null;
+
+  const late = activity.lateDate
+    ? new Date(activity.lateDate + "T00:00:00") : null;
+
+  if (late && today > late) return ["ปิดรับแล้ว","closed"];
+  if (deadline && today > deadline) return ["Late +","late"];
+  return ["กำลังเปิด","open"];
+}
+
+/* =================================
+   3. NAVIGATION
+================================= */
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn")
+      .forEach(b => b.classList.remove("active"));
+
+    document.querySelectorAll(".panel")
+      .forEach(p => p.classList.remove("active"));
+
+    btn.classList.add("active");
+    $(btn.dataset.panel + "Panel").classList.add("active");
+  });
+});
+
+/* =================================
+   4. AUTHENTICATION
+================================= */
+
+$("loginToggle").onclick = () => {
+  $("loginBox").style.display =
+    $("loginBox").style.display === "block" ? "none" : "block";
+};
+
+$("loginBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    $("authMessage").textContent = "กรุณากรอกอีเมลและรหัสผ่าน";
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    $("authMessage").textContent = "เข้าสู่ระบบสำเร็จ";
+  } catch (error) {
+    $("authMessage").textContent =
+      "เข้าสู่ระบบไม่สำเร็จ: " + error.message;
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  toast("ออกจากระบบแล้ว");
+};
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  $("loginBtn").style.display = user ? "none" : "block";
+  $("logoutBtn").style.display = user ? "block" : "none";
+  $("email").style.display = user ? "none" : "block";
+  $("password").style.display = user ? "none" : "block";
+  $("adminRequired").style.display = user ? "none" : "block";
+  $("activityForm").style.display = user ? "block" : "none";
+
+  $("loginToggle").textContent =
+    user ? "♟ ADMIN ✓" : "♟ ADMIN";
+
+  render();
+});
+
+/* =================================
+   5. REALTIME DATABASE
+================================= */
+
+onValue(activitiesRef, snapshot => {
+  activities = snapshot.val() || {};
+  render();
+}, error => {
+  toast("โหลดข้อมูลไม่ได้: " + error.message);
+});
+
+/* =================================
+   6. ACTIVITY FORM
+================================= */
+
+function updatePreview() {
+  const hearts = Number($("hearts").value || 0);
+  const emojis = emojiList($("emojis").value);
+
+  $("calcPreview").textContent =
+    `${hearts} × ${emojis.length} = ${hearts * emojis.length} ใจ`;
+}
+
+$("hearts").addEventListener("input", updatePreview);
+$("emojis").addEventListener("input", updatePreview);
+
+function resetForm() {
+  editingId = null;
+  $("activityForm").reset();
+  $("hearts").value = 30;
+  $("calcPreview").textContent = "30 × 0 = 0 ใจ";
+  $("cancelEdit").style.display = "none";
+}
+
+$("cancelEdit").onclick = resetForm;
+
+$("activityForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!isAdmin()) {
+    toast("กรุณาเข้าสู่ระบบ Admin");
+    return;
+  }
+
+  const emojis = emojiList($("emojis").value);
+  const names = repList($("representatives").value);
+
+  if (!emojis.length) {
+    toast("กรุณาใส่อิโมจิ");
+    return;
+  }
+
+  const old = editingId ? activities[editingId] : null;
+
+  const representatives = names.map(name => {
+    const previous = (old?.representatives || [])
+      .find(rep => rep.name === name);
+
+    const sent = {};
+    emojis.forEach(emoji => {
+      sent[emoji] = !!previous?.sent?.[emoji];
+    });
+
+    return {
+      id: previous?.id || crypto.randomUUID(),
+      name,
+      sent
+    };
+  });
+
+  const data = {
+    title: $("title").value.trim(),
+    organizer: $("organizer").value.trim(),
+    deadline: $("deadline").value,
+    lateDate: $("lateDate").value,
+    heartsPerEmoji: Number($("hearts").value),
+    emojis,
+    representatives,
+    notes: $("notes").value.trim(),
+    updatedAt: Date.now()
+  };
+
+  if (!data.title || !data.organizer || !data.emojis.length) {
+    toast("กรุณากรอกข้อมูลให้ครบ");
+    return;
+  }
+
+  try {
+    if (editingId) {
+      await update(ref(db, "activities/" + editingId), data);
+      toast("แก้ไขกิจกรรมเรียบร้อย ♡");
+    } else {
+      data.createdAt = Date.now();
+      const newRef = push(activitiesRef);
+      await set(newRef, data);
+      toast("เพิ่มกิจกรรมเรียบร้อย ♡");
+    }
+
+    resetForm();
+
+    document.querySelector('[data-panel="home"]').click();
+
+  } catch (error) {
+    toast("บันทึกไม่สำเร็จ: " + error.message);
+  }
+});
+
+/* =================================
+   7. EDIT ACTIVITY
+================================= */
+
+function editActivity(id) {
+  if (!isAdmin()) return;
+
+  const a = activities[id];
+  if (!a) return;
+
+  editingId = id;
+
+  $("title").value = a.title || "";
+  $("organizer").value = a.organizer || "";
+  $("deadline").value = a.deadline || "";
+  $("lateDate").value = a.lateDate || "";
+  $("hearts").value = a.heartsPerEmoji || 30;
+  $("emojis").value = (a.emojis || []).join(",");
+  $("representatives").value =
+    (a.representatives || []).map(r => r.name).join(",");
+  $("notes").value = a.notes || "";
+
+  $("cancelEdit").style.display = "block";
+  updatePreview();
+
+  document.querySelector('[data-panel="add"]').click();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* =================================
+   8. DELETE ACTIVITY
+================================= */
+
+async function deleteActivity(id) {
+  if (!isAdmin()) return;
+
+  const a = activities[id];
+  if (!a) return;
+
+  if (!confirm(`ต้องการลบกิจกรรม "${a.title}" หรือไม่?`)) return;
+
+  try {
+    await remove(ref(db, "activities/" + id));
+    toast("ลบกิจกรรมแล้ว");
+  } catch (error) {
+    toast("ลบไม่สำเร็จ: " + error.message);
+  }
+}
+
+/* =================================
+   9. EMOJI STAMP
+================================= */
+
+async function toggleStamp(id, repId, emoji) {
+  if (!isAdmin()) {
+    toast("เฉพาะ Admin เท่านั้นที่เปลี่ยนสถานะได้");
+    return;
+  }
+
+  const a = activities[id];
+  if (!a) return;
+
+  const rep = (a.representatives || [])
+    .find(r => r.id === repId);
+
+  if (!rep) return;
+
+  const next = !rep.sent?.[emoji];
+
+  try {
+    await update(
+      ref(db,
+        `activities/${id}/representatives/${a.representatives.indexOf(rep)}/sent`
+      ),
+      {[emoji]:next}
+    );
+  } catch (error) {
+    toast("เปลี่ยนสถานะไม่ได้: " + error.message);
+  }
+}
+
+/* =================================
+   10. RENDER ACTIVITY CARDS
+================================= */
+
+function render() {
+  const list = $("activityList");
+  const search = $("searchInput").value.toLowerCase();
+
+  const entries = Object.entries(activities)
+    .sort((a,b) => {
+      const da = a[1].deadline || "9999-99-99";
+      const dbb = b[1].deadline || "9999-99-99";
+      return da.localeCompare(dbb);
+    })
+    .filter(([id,a]) =>
+      (a.title || "").toLowerCase().includes(search) ||
+      (a.organizer || "").toLowerCase().includes(search)
+    );
+
+  $("totalCount").textContent = Object.keys(activities).length;
+  $("openCount").textContent = Object.values(activities)
+    .filter(a => status(a)[1] === "open").length;
+  $("activityCount").textContent = entries.length + " รายการ";
+
+  if (!entries.length) {
+    list.innerHTML = `<div class="empty">
+      ♡ ยังไม่มีกิจกรรม<br>เพิ่มกิจกรรมแรกของคุณได้เลย
+    </div>`;
+  } else {
+    list.innerHTML = entries.map(([id,a]) => {
+      const [statusText,statusClass] = status(a);
+      const p = progress(a);
+      const emojis = a.emojis || [];
+      const reps = a.representatives || [];
+      const hearts = Number(a.heartsPerEmoji || 0);
+
+      return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>${esc(a.title)}</h3>
+            <div class="organizer">
+              ผจ. ${esc(a.organizer)}
+            </div>
+          </div>
+          <span class="pill ${statusClass}">
+            ${statusText}
+          </span>
+        </div>
+
+        <div class="emoji-total">
+          ${hearts} ${emojis.map(esc).join(" ")}
+          (${calculate(a)} ใจ)
+        </div>
+
+        <div class="info-row">
+          <span>Deadline</span>
+          <b>${formatDate(a.deadline)}</b>
+        </div>
+        <div class="info-row">
+          <span>Late +</span>
+          <b>${formatDate(a.lateDate)}</b>
+        </div>
+
+        ${a.notes ? `<p class="muted">${esc(a.notes)}</p>` : ""}
+
+        <div class="info-row">
+          <b>ความคืบหน้าการส่ง</b>
+          <b>${p.done}/${p.total} (${p.percent}%)</b>
+        </div>
+        <div class="progress">
+          <div style="width:${p.percent}%"></div>
+        </div>
+
+        ${reps.length ? reps.map(rep => {
+          const sentCount = emojis.filter(e => rep.sent?.[e]).length;
+          return `
+          <div class="rep">
+            <div>
+              <div class="rep-name">${esc(rep.name)}</div>
+              <small class="muted">${sentCount}/${emojis.length} อิโมจิ</small>
+            </div>
+            <div class="stamps">
+              ${emojis.map(emoji => {
+                const done = !!rep.sent?.[emoji];
+                return `
+                  <button
+                    class="stamp ${done ? "done" : ""}"
+                    data-action="stamp"
+                    data-id="${esc(id)}"
+                    data-rep="${esc(rep.id)}"
+                    data-emoji="${esc(emoji)}"
+                    ${!isAdmin() ? "disabled" : ""}
+                    title="${done ? "ส่งแล้ว" : "รอส่ง"}">
+                    ${esc(emoji)} ${done ? "✓" : "○"}
+                  </button>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }).join("") : `<p class="muted">ยังไม่มีตัวแทน</p>`}
+
+        ${isAdmin() ? `
+          <div class="actions">
+            <button class="secondary" data-action="edit" data-id="${esc(id)}">
+              ✎ แก้ไข
+            </button>
+            <button class="danger" data-action="delete" data-id="${esc(id)}">
+              ลบกิจกรรม
+            </button>
+          </div>` : ""}
+      </article>`;
+    }).join("");
+  }
+
+  renderSummary(entries);
+}
+
+$("searchInput").addEventListener("input", render);
+
+$("activityList").addEventListener("click", event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const {action,id,rep,emoji} = button.dataset;
+
+  if (action === "edit") editActivity(id);
+  if (action === "delete") deleteActivity(id);
+  if (action === "stamp") toggleStamp(id,rep,emoji);
+});
+
+/* =================================
+   11. SUMMARY
+================================= */
+
+function renderSummary(entries) {
+  $("summaryList").innerHTML = entries.length
+    ? entries.map(([id,a]) => {
+      const p = progress(a);
+      const totalEmojis = (a.emojis || []).length;
+      const reps = a.representatives || [];
+
+      return `
+      <div class="card">
+        <h3>${esc(a.title)}</h3>
+        <p class="muted">ผจ. ${esc(a.organizer)}</p>
+        <div class="info-row">
+          <span>ตัวแทน</span><b>${reps.length} คน</b>
+        </div>
+        <div class="info-row">
+          <span>อิโมจิต่อคน</span><b>${totalEmojis}</b>
+        </div>
+        <div class="info-row">
+          <span>ส่งแล้ว</span><b>${p.done} / ${p.total}</b>
+        </div>
+        <div class="progress">
+          <div style="width:${p.percent}%"></div>
+        </div>
+        <b style="font-size:12px;color:#a66f91">
+          ${p.percent}% Complete
+        </b>
+      </div>`;
+    }).join("")
+    : `<div class="empty">ยังไม่มีข้อมูลสรุป</div>`;
+}
+
+/* =================================
+   12. SHARE WEBSITE
+================================= */
+
+$("shareUrl").textContent = location.href;
+
+$("copyShare").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    toast("คัดลอกลิงก์แล้ว ♡");
+  } catch {
+    toast("ไม่สามารถคัดลอกได้ กรุณาคัดลอก URL ด้วยตนเอง");
+  }
+};
+
+</script>
+</body>
+</html>
